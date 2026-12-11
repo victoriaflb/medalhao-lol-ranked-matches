@@ -1,4 +1,4 @@
-⚔️ Medalhão LoL Ranked Matches
+# ⚔️ Medalhão LoL Ranked Matches
 
 <p align="center">
   <img src="https://giffiles.alphacoders.com/526/52696.gif" width="700">
