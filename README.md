@@ -227,8 +227,22 @@ pytest
 
 - **Schema explícito, tudo como texto na Bronze:** guarda o dado fiel ao original, evita uma passada extra de leitura nos arquivos grandes e impede o Spark de adivinhar tipos errados. A tipagem e os problemas que ela revelar ficam para a Silver.
 - **Dois buckets (`landing` e `warehouse`):** separam o dado cru do tratado, permitindo regras diferentes por zona.
-- **Gravação com `overwrite`:** torna a Bronze idempotente (rodar duas vezes dá o mesmo resultado).
-- **PySpark fixado em 3.5.3:** o conector `hadoop-aws 3.3.4` não funciona com o PySpark 4.x.
+- **Gravação com `overwrite`:** torna a Bronze idempotente. A ingestão foi executada duas vezes e as contagens das 7 tabelas permaneceram idênticas (`Idempotente: True`).
+- **Parquet com compressão Snappy:** escolhido após o benchmark abaixo.
+
+### Benchmark CSV x Parquet (escolha do codec)
+
+Medição na tabela `stats1` (999.999 linhas), com a mesma agregação nos três formatos (`groupBy("win")` com contagem e soma de `kills`), após uma execução de aquecimento:
+
+| Formato | Tamanho em disco | Tempo da agregação |
+|---|---:|---:|
+| CSV (landing) | 298,6 MB | 3,36 s |
+| Parquet + Snappy | 87,6 MB | 0,34 s |
+| Parquet + Gzip | 64,5 MB | 0,57 s |
+
+**Decisão: Parquet com Snappy.** O Parquet reduz o tamanho em cerca de 3,4 vezes e acelera a leitura em cerca de 10 vezes em relação ao CSV. O Gzip comprime cerca de 26% a mais que o Snappy, mas leva cerca de 1,7 vezes mais tempo para ler. Como o pipeline grava uma vez e lê várias vezes (Silver e Gold), a velocidade de leitura pesa mais que o espaço extra economizado.
+
+> Medição feita em uma única máquina local, em uma única tabela; os tempos servem para comparar os formatos entre si, não como valores absolutos.
 
 ## Status do desenvolvimento
 
@@ -237,7 +251,7 @@ pytest
 - [x] Spark gravando e lendo Parquet no MinIO (`s3a`)
 - [x] Landing: CSVs enviados ao MinIO
 - [x] Bronze: schema explícito, linhagem e Parquet, com contagens conferidas (CSV x Bronze)
-- [ ] Bronze: prova de idempotência e comparação CSV x Parquet (escolha do codec)
+- [x] Bronze: prova de idempotência e comparação CSV x Parquet (escolha do codec)
 - [ ] Silver: tipagem, deduplicação, nulos, órfãos e relatório de qualidade
 - [ ] Gold: tabelas com granularidade declarada e testes de qualidade
 - [ ] Documento de arquitetura
