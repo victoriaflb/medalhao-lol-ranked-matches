@@ -34,6 +34,7 @@ Este é o projeto final da disciplina de Engenharia de Dados (prof. Wuldson Fran
 - **Licença no Kaggle:** "Other" (não é uma licença aberta como CC BY).
 - **Os CSVs não estão neste repositório.** Pela licença, o repositório versiona apenas o código. Para obter os dados, veja "Como executar".
 - **Dados pessoais:** a base não tem nome de jogador nem ID de conta (apenas campeão, posição, feitiços e estatísticas da partida).
+- **Período dos dados:** as partidas são de **maio de 2014 a junho de 2017** (patches 4.x a 7.x), ou seja, **não são dados atuais**. A tabela `champs` tem 138 campeões, enquanto o jogo hoje tem 173; o jogo também mudou em itens, mapa e balanceamento. Os resultados deste projeto descrevem aquele período, não o jogo de hoje.
 
 ### Tabelas (landing e Bronze)
 
